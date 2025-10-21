@@ -247,3 +247,81 @@ print("Logistic Regression Accuracy:", accuracy_score(y_test, y_pred_lr))
 
 print("\nDecision Tree Report:\n", classification_report(y_test, y_pred_dt))
 print("Logistic Regression Report:\n", classification_report(y_test, y_pred_lr))
+
+# ----------------------------
+# Step 5: Model Evaluation
+# ----------------------------
+# Confusion Matrices
+plt.figure(figsize=(5,4))
+sns.heatmap(confusion_matrix(y_test, y_pred_dt), annot=True, fmt="d", cmap="Blues")
+plt.title("Decision Tree Confusion Matrix")
+plt.tight_layout()
+plt.show()
+
+plt.figure(figsize=(5,4))
+sns.heatmap(confusion_matrix(y_test, y_pred_lr), annot=True, fmt="d", cmap="Greens")
+plt.title("Logistic Regression Confusion Matrix")
+plt.tight_layout()
+plt.show()
+
+# ROC & AUC
+plt.figure(figsize=(7,6))
+models = [("Decision Tree", dt), ("Logistic Regression", lr)]
+for name, model in models:
+    if hasattr(model, "predict_proba"):
+        y_prob = model.predict_proba(X_test)[:, 1]
+    else:
+        # fallback: decision function or preds
+        try:
+            y_prob = model.decision_function(X_test)
+            y_prob = (y_prob - y_prob.min()) / (y_prob.max() - y_prob.min())
+        except Exception:
+            y_prob = model.predict(X_test)
+
+    fpr, tpr, _ = roc_curve(y_test, y_prob)
+    roc_auc = auc(fpr, tpr)
+    plt.plot(fpr, tpr, label=f"{name} (AUC = {roc_auc:.2f})")
+
+plt.plot([0, 1], [0, 1], "k--")
+plt.xlabel("False Positive Rate")
+plt.ylabel("True Positive Rate")
+plt.legend()
+plt.title("ROC Curves")
+plt.tight_layout()
+plt.show()
+
+# ----------------------------
+# Step 6: Explainability (SHAP & LIME) - optional if packages installed
+# ----------------------------
+if shap is not None:
+    try:
+        explainer = shap.TreeExplainer(dt)
+        shap_values = explainer.shap_values(X_test)
+        # shap.summary_plot works in notebooks; here we try a bar summary plot
+        shap.summary_plot(shap_values, X_test, plot_type="bar")
+    except Exception as e:
+        print("SHAP plotting failed:", e)
+else:
+    print("SHAP not available (install shap to run SHAP explainability).")
+
+if lime is not None:
+    try:
+        lime_explainer = lime.lime_tabular.LimeTabularExplainer(
+            training_data=np.array(X_train),
+            feature_names=X_train.columns.tolist(),
+            class_names=["Low Score", "High Score"],
+            mode="classification",
+        )
+        i = min(5, X_test.shape[0] - 1)
+        exp = lime_explainer.explain_instance(X_test.iloc[i].values, dt.predict_proba, num_features=6)
+        print("\nLIME explanation for test instance index", i)
+        print(exp.as_list())
+    except Exception as e:
+        print("LIME explanation failed:", e)
+else:
+    print("LIME not available (install lime to run local explanations).")
+
+# ----------------------------
+# Step 7: Save Results
+# ----------------------------
+print("\nProject Completed - Cleaned dataset saved as students_clean.csv and models trained.")
