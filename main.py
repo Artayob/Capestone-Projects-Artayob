@@ -221,6 +221,33 @@ if "study_hours_per_day" in df_plot.columns and "sleep_hours" in df_plot.columns
     )
     fig.show()
 
+from mpl_toolkits.mplot3d import Axes3D
+from scipy.interpolate import griddata
+
+if all(col in df_plot.columns for col in ["study_hours_per_day", "sleep_hours", "exam_score"]):
+    x = df_plot["study_hours_per_day"]
+    y = df_plot["sleep_hours"]
+    z = df_plot["exam_score"]
+
+    # Create a smooth grid
+    xi = np.linspace(x.min(), x.max(), 50)
+    yi = np.linspace(y.min(), y.max(), 50)
+    xi, yi = np.meshgrid(xi, yi)
+
+    # Interpolate exam_score over grid
+    zi = griddata((x, y), z, (xi, yi), method='cubic')
+
+    # Plot 3D surface
+    fig = plt.figure(figsize=(8, 6))
+    ax = fig.add_subplot(111, projection='3d')
+    surf = ax.plot_surface(xi, yi, zi, cmap="viridis", edgecolor='none', alpha=0.8)
+    ax.set_xlabel("Study Hours per Day")
+    ax.set_ylabel("Sleep Hours")
+    ax.set_zlabel("Exam Score")
+    ax.set_title("3D Surface Plot: Study Hours, Sleep, and Exam Score")
+    fig.colorbar(surf, shrink=0.5, aspect=10)
+    plt.tight_layout()
+    plt.show()
 # ----------------------------
 # Step 4: Model Development
 # ----------------------------
