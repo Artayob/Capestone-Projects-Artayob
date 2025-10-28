@@ -317,9 +317,9 @@ plt.title("ROC Curves")
 plt.tight_layout()
 plt.show()
 
-# ----------------------------
+# ---------------------------------------------------------------------
 # Step 6: Explainability (SHAP & LIME) - optional if packages installed
-# ----------------------------
+# ---------------------------------------------------------------------
 if shap is not None:
     try:
         explainer = shap.TreeExplainer(dt)
